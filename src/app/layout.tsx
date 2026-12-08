@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
-import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import { Bricolage_Grotesque, JetBrains_Mono } from "next/font/google";
 import { portfolioData } from "@/data/portfolio";
 import "./globals.css";
 
-const inter = Inter({
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
-  variable: "--font-sans",
+  weight: ["200", "300", "400", "500", "600", "700", "800"],
+  variable: "--font-display",
   display: "swap",
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
   variable: "--font-mono",
   display: "swap",
 });
@@ -20,13 +21,13 @@ export const metadata: Metadata = {
   title: `${portfolioData.personal.name} | ${portfolioData.personal.role}`,
   description: portfolioData.personal.tagline,
   keywords: [
-    "Software Engineer",
+    "Pranav Moorthy",
     "AI Engineer",
-    "Distributed Systems",
-    "Rust",
-    "WebGPU",
-    "Next.js",
+    "Data Science",
     "Machine Learning",
+    "Computer Vision",
+    "RAG",
+    "Next.js",
   ],
   authors: [{ name: portfolioData.personal.name }],
   openGraph: {
@@ -42,11 +43,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <body className="font-sans antialiased selection:bg-accent-primary/25 selection:text-accent-primary min-h-screen bg-background text-foreground">
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
-          {children}
-        </ThemeProvider>
+    <html lang="en" className={`${bricolage.variable} ${jetbrainsMono.variable}`}>
+      <body className="font-sans antialiased selection:bg-[#3a1fff] selection:text-[#f3f0e7] min-h-screen bg-[#f3f0e7] text-[#121212]">
+        {children}
       </body>
     </html>
   );

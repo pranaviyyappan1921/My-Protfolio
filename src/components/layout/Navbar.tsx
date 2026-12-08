@@ -1,134 +1,190 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { portfolioData } from "@/data/portfolio";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
-import { Menu, X, ArrowUpRight } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+
+const NAV_ITEMS = [
+  { label: "Home", href: "#top" },
+  { label: "Approach", href: "#decide" },
+  { label: "Work", href: "#work" },
+  { label: "About", href: "#about" },
+  { label: "Stack", href: "#stack" },
+  { label: "Contact", href: "#contact" },
+];
 
 export function Navbar() {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { personal } = portfolioData;
+  const [hidden, setHidden] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [blob, setBlob] = useState<{ left: number; width: number; visible: boolean }>({
+    left: 0,
+    width: 0,
+    visible: false,
+  });
+  const [hoveredHref, setHoveredHref] = useState<string | null>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const lastScrollY = useRef(0);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y > 140 && y > lastScrollY.current && !menuOpen) {
+        setHidden(true);
+      } else {
+        setHidden(false);
+      }
+      lastScrollY.current = y;
     };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [menuOpen]);
 
-  const navLinks = [
-    { label: "Projects", href: "#projects" },
-    { label: "About", href: "#about" },
-    { label: "Stack", href: "#stack" },
-    { label: "Experience", href: "#experience" },
-    { label: "Contact", href: "#contact" },
-  ];
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
+
+  const handleLinkEnter = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (!navRef.current) return;
+    const navRect = navRef.current.getBoundingClientRect();
+    const linkRect = e.currentTarget.getBoundingClientRect();
+    setBlob({
+      left: linkRect.left - navRect.left,
+      width: linkRect.width,
+      visible: true,
+    });
+    setHoveredHref(href);
+  };
+
+  const handleNavLeave = () => {
+    setBlob((prev) => ({ ...prev, visible: false }));
+    setHoveredHref(null);
+  };
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled
-          ? "glass-panel bg-background/80 shadow-md py-3 border-b border-border"
-          : "bg-transparent py-5"
-      }`}
-    >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between">
-        {/* Monogram / Name Logo */}
-        <Link
-          href="#"
-          className="group flex items-center gap-2.5 text-foreground font-semibold tracking-tight text-lg focus:outline-none"
+    <>
+      <header
+        className={`fixed inset-x-0 top-0 z-40 flex items-center gap-4 px-[var(--gutter)] py-3 text-[#121212] pointer-events-none transition-transform duration-500 ease-[cubic-bezier(0.7,0,0.2,1)] ${
+          hidden ? "-translate-y-[130%]" : "translate-y-0"
+        }`}
+      >
+        {/* Logo Pill */}
+        <a
+          href="#top"
+          aria-label={`${portfolioData.personal.name}, Home`}
+          className="group pointer-events-auto rounded-full border border-[rgba(18,18,18,0.14)] bg-[#f3f0e7]/85 backdrop-blur-md px-4 py-2 font-display text-[17px] font-extrabold tracking-[-0.03em] shadow-[0_10px_30px_-18px_rgba(18,18,18,0.45)] transition-colors hover:border-[#3a1fff]/40"
         >
-          <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-tr from-accent-primary to-accent-secondary text-white font-mono text-sm font-bold shadow-glow group-hover:scale-105 transition-transform duration-200">
-            {personal.monogram}
-          </div>
-          <span className="group-hover:text-accent-primary transition-colors duration-200">
-            {personal.name}
+          pranav
+          <span className="font-light transition-all duration-500 group-hover:font-bold text-[#3a1fff]">
+            .ai
           </span>
-        </Link>
+        </a>
 
-        {/* Desktop Nav Links */}
-        <nav className="hidden md:flex items-center gap-1 bg-card/60 border border-border rounded-full px-4 py-1.5 backdrop-blur-md">
-          {navLinks.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              className="px-3 py-1 text-sm font-medium text-foreground/75 hover:text-foreground hover:bg-card-hover rounded-full transition-all duration-150"
-            >
-              {link.label}
-            </a>
-          ))}
+        {/* Desktop Floating Pill Nav */}
+        <nav
+          ref={navRef}
+          onMouseLeave={handleNavLeave}
+          aria-label="Primary Navigation"
+          className="relative hidden md:flex items-center ml-auto p-1 rounded-full border border-[rgba(18,18,18,0.14)] bg-[#f3f0e7]/85 backdrop-blur-md font-mono text-[13px] shadow-[0_10px_30px_-18px_rgba(18,18,18,0.45)] pointer-events-auto"
+        >
+          <i
+            aria-hidden="true"
+            className="absolute top-1 bottom-1 left-0 rounded-full bg-[#3a1fff] pointer-events-none transition-all duration-500 ease-[cubic-bezier(0.7,0,0.2,1)]"
+            style={{
+              width: blob.width,
+              transform: `translateX(${blob.left}px)`,
+              opacity: blob.visible ? 1 : 0,
+            }}
+          />
+          {NAV_ITEMS.map((item) => {
+            const isLit = hoveredHref === item.href;
+            return (
+              <a
+                key={item.href}
+                href={item.href}
+                onMouseEnter={(e) => handleLinkEnter(e, item.href)}
+                className={`relative z-10 px-3.5 py-1.5 rounded-full transition-colors duration-300 ${
+                  isLit ? "text-[#f3f0e7]" : "text-[#121212]"
+                }`}
+              >
+                {item.label}
+              </a>
+            );
+          })}
         </nav>
 
-        {/* Right Action Cluster */}
-        <div className="hidden md:flex items-center gap-3">
-          <ThemeToggle />
+        {/* Resume CTA Pill */}
+        <Link
+          href="/resume"
+          className="hidden sm:inline-flex items-center gap-2 pointer-events-auto rounded-full border border-[#121212] bg-[#f3f0e7]/85 backdrop-blur-md px-3.5 py-2 font-mono text-[13px] text-[#121212] hover:bg-[#121212] hover:text-[#f3f0e7] transition-colors duration-300 md:ml-0 ml-auto"
+        >
+          <span className="w-[7px] h-[7px] rounded-full bg-[#22c55e] animate-blink" />
+          ATS Resume
+        </Link>
 
-          {personal.resumeUrl && (
-            <Link
-              href={personal.resumeUrl}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-mono font-medium rounded-lg bg-foreground text-background hover:bg-foreground/90 transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-accent-primary/50"
+        {/* Mobile Menu Toggle */}
+        <button
+          type="button"
+          onClick={() => setMenuOpen((v) => !v)}
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+          className="md:hidden relative w-11 h-11 ml-auto sm:ml-0 pointer-events-auto rounded-full border border-[rgba(18,18,18,0.14)] bg-[#f3f0e7]/90 backdrop-blur-md shadow-[0_10px_30px_-18px_rgba(18,18,18,0.45)]"
+        >
+          <span
+            className={`absolute left-3 right-3 top-1/2 h-[2px] bg-[#121212] transition-transform duration-300 ${
+              menuOpen ? "rotate-45" : "-translate-y-[6px]"
+            }`}
+          />
+          <span
+            className={`absolute left-3 right-3 top-1/2 h-[2px] bg-[#121212] transition-opacity duration-200 ${
+              menuOpen ? "opacity-0" : "opacity-100"
+            }`}
+          />
+          <span
+            className={`absolute left-3 right-3 top-1/2 h-[2px] bg-[#121212] transition-transform duration-300 ${
+              menuOpen ? "-rotate-45" : "translate-y-[6px]"
+            }`}
+          />
+        </button>
+      </header>
+
+      {/* Mobile Fullscreen Drawer */}
+      <div
+        className={`fixed inset-0 z-30 md:hidden bg-[#121212] text-[#f3f0e7] flex flex-col justify-between px-[var(--gutter)] pt-28 pb-10 transition-all duration-500 ease-[cubic-bezier(0.7,0,0.2,1)] ${
+          menuOpen ? "opacity-100 pointer-events-auto translate-y-0" : "opacity-0 pointer-events-none -translate-y-6"
+        }`}
+      >
+        <nav aria-label="Mobile Navigation" className="flex flex-col gap-3">
+          {NAV_ITEMS.map((item, idx) => (
+            <a
+              key={item.href}
+              href={item.href}
+              onClick={() => setMenuOpen(false)}
+              className="group flex items-baseline gap-4 font-display font-bold text-4xl tracking-[-0.04em] py-1 hover:text-[#ff5b2e] transition-colors"
             >
-              Resume
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
-          )}
-        </div>
-
-        {/* Mobile Menu & Theme Toggle */}
-        <div className="flex items-center gap-2 md:hidden">
-          <ThemeToggle />
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-lg border border-border bg-card/60 text-foreground hover:bg-card focus:outline-none focus:ring-2 focus:ring-accent-primary/50"
-            aria-label="Toggle navigation menu"
+              <span className="font-mono text-xs text-[#8d897e]">0{idx + 1}</span>
+              <span>{item.label}</span>
+            </a>
+          ))}
+          <Link
+            href="/resume"
+            onClick={() => setMenuOpen(false)}
+            className="mt-4 inline-flex items-center gap-3 w-fit rounded-full bg-[#3a1fff] px-5 py-2.5 font-mono text-sm text-[#f3f0e7]"
           >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+            <span className="w-2 h-2 rounded-full bg-[#7dff9b] animate-blink" />
+            ATS Resume Builder →
+          </Link>
+        </nav>
+
+        <div className="border-t border-white/15 pt-5 flex flex-wrap justify-between gap-4 font-mono text-xs text-[#8d897e]">
+          <a href={`mailto:${portfolioData.personal.email}`} className="text-[#f3f0e7]">
+            {portfolioData.personal.email}
+          </a>
+          <span>Chennai · IST (UTC+5:30)</span>
         </div>
       </div>
-
-      {/* Mobile Drawer */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2 }}
-            className="md:hidden glass-panel border-b border-border bg-card/95 backdrop-blur-xl px-6 py-6 overflow-hidden"
-          >
-            <div className="flex flex-col space-y-4">
-              {navLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="text-base font-medium text-foreground/80 hover:text-accent-primary py-1 transition-colors"
-                >
-                  {link.label}
-                </a>
-              ))}
-              <div className="pt-4 border-t border-border flex items-center justify-between">
-                {personal.resumeUrl && (
-                  <Link
-                    href={personal.resumeUrl}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="w-full text-center inline-flex justify-center items-center gap-1.5 py-2.5 text-xs font-mono font-semibold rounded-lg bg-foreground text-background hover:bg-foreground/90 transition-colors"
-                  >
-                    View Resume
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </Link>
-                )}
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </header>
+    </>
   );
 }

@@ -1,7 +1,6 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
-  darkMode: "class",
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -10,6 +9,16 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        paper: {
+          DEFAULT: "#f3f0e7",
+          2: "#e8e3d6",
+        },
+        ink: {
+          DEFAULT: "#121212",
+          2: "#55524b",
+        },
+        brand: "#3a1fff",
+        hot: "#ff5b2e",
         background: "var(--background)",
         foreground: "var(--foreground)",
         card: {
@@ -19,29 +28,18 @@ const config: Config = {
         },
         border: "var(--border)",
         accent: {
-          primary: "#6366F1", // Indigo
-          secondary: "#06B6D4", // Cyan
-          tertiary: "#8B5CF6", // Purple
+          primary: "#3a1fff",
+          secondary: "#ff5b2e",
+          tertiary: "#121212",
         },
       },
       fontFamily: {
-        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
-        mono: ["var(--font-mono)", "monospace"],
+        sans: ["var(--font-display)", "Helvetica Neue", "Arial", "sans-serif"],
+        display: ["var(--font-display)", "Helvetica Neue", "Arial", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "Menlo", "monospace"],
       },
-      boxShadow: {
-        glass: "0 8px 32px 0 rgba(0, 0, 0, 0.37)",
-        glow: "0 0 25px -5px rgba(99, 102, 241, 0.25)",
-        "glow-cyan": "0 0 25px -5px rgba(6, 182, 212, 0.25)",
-      },
-      animation: {
-        "pulse-subtle": "pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite",
-        "fade-in": "fadeIn 0.5s ease-out forwards",
-      },
-      keyframes: {
-        fadeIn: {
-          "0%": { opacity: "0", transform: "translateY(8px)" },
-          "100%": { opacity: "1", transform: "translateY(0)" },
-        },
+      transitionTimingFunction: {
+        editorial: "cubic-bezier(.7, 0, .2, 1)",
       },
     },
   },

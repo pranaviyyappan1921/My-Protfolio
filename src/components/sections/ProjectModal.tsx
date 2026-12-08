@@ -2,8 +2,7 @@
 
 import React, { useEffect } from "react";
 import { ProjectItem } from "@/types/portfolio";
-import { Badge } from "@/components/ui/Badge";
-import { X, ExternalLink, Github, CheckCircle2, AlertCircle, Cpu, Layers } from "lucide-react";
+import { X, ExternalLink, Github, CheckCircle2, AlertCircle, Layers } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface ProjectModalProps {
@@ -13,7 +12,6 @@ interface ProjectModalProps {
 }
 
 export function ProjectModal({ project, isOpen, onClose }: ProjectModalProps) {
-  // Close on Escape key and lock body scroll
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -21,13 +19,16 @@ export function ProjectModal({ project, isOpen, onClose }: ProjectModalProps) {
 
     if (isOpen) {
       document.body.style.overflow = "hidden";
+      document.documentElement.style.overflow = "hidden";
       window.addEventListener("keydown", handleKeyDown);
     } else {
-      document.body.style.overflow = "unset";
+      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
     }
 
     return () => {
-      document.body.style.overflow = "unset";
+      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen, onClose]);
@@ -36,122 +37,122 @@ export function ProjectModal({ project, isOpen, onClose }: ProjectModalProps) {
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-hidden"
+        data-lenis-prevent
+      >
         {/* Backdrop */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity"
-          aria-hidden="true"
+          className="fixed inset-0 bg-[#121212]/70 backdrop-blur-sm"
         />
 
-        {/* Modal Dialog Card */}
+        {/* Modal Container */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.96, y: 16 }}
+          initial={{ opacity: 0, scale: 0.97, y: 14 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.96, y: 16 }}
-          transition={{ duration: 0.25, ease: "easeOut" }}
-          className="relative w-full max-w-2xl bg-card border border-border rounded-2xl shadow-2xl p-6 sm:p-8 z-10 max-h-[90vh] overflow-y-auto"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="case-study-title"
+          exit={{ opacity: 0, scale: 0.97, y: 14 }}
+          transition={{ duration: 0.22, ease: [0.7, 0, 0.2, 1] }}
+          className="relative w-full max-w-3xl max-h-[90vh] flex flex-col bg-[#f3f0e7] text-[#121212] border border-[rgba(18,18,18,0.2)] shadow-[0_32px_90px_rgba(0,0,0,0.4)] overflow-hidden my-auto"
         >
-          {/* Close Button */}
-          <button
-            onClick={onClose}
-            className="absolute top-5 right-5 p-2 rounded-full border border-border bg-card/80 text-foreground/70 hover:text-foreground hover:bg-card-hover transition-colors focus:outline-none focus:ring-2 focus:ring-accent-primary"
-            aria-label="Close case study modal"
-          >
-            <X className="w-5 h-5" />
-          </button>
-
-          {/* Header Metadata */}
-          <div className="mb-6 pr-8">
-            <div className="flex items-center gap-2 mb-2">
-              <Badge variant="cyan">{project.category}</Badge>
-              <span className="text-xs font-mono text-foreground/50">Case Study</span>
+          {/* Header */}
+          <div className="shrink-0 p-6 sm:p-8 border-b border-[rgba(18,18,18,0.14)] flex justify-between items-start gap-4 bg-[#e8e3d6]/60">
+            <div>
+              <p className="eyebrow !mb-2">{project.category}</p>
+              <h2 className="m-0 font-display font-extrabold text-2xl sm:text-3xl tracking-[-0.03em] text-[#121212]">
+                {project.title}
+              </h2>
             </div>
-            <h2
-              id="case-study-title"
-              className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground"
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close modal"
+              className="p-2 rounded-full border border-[rgba(18,18,18,0.18)] text-[#121212] hover:bg-[#121212] hover:text-[#f3f0e7] transition-colors"
             >
-              {project.title}
-            </h2>
-            <p className="mt-2 text-foreground/70 text-sm leading-relaxed">
-              {project.detailedDescription}
-            </p>
+              <X className="w-5 h-5" />
+            </button>
           </div>
 
-          <div className="space-y-6">
-            {/* The Problem Statement */}
-            <div className="p-4 rounded-xl border border-rose-500/20 bg-rose-500/5">
-              <div className="flex items-center gap-2 text-xs font-mono font-semibold text-rose-500 uppercase tracking-wider mb-2">
-                <AlertCircle className="w-4 h-4" />
-                <span>The Problem</span>
+          {/* Body */}
+          <div
+            className="flex-1 min-h-0 p-6 sm:p-8 space-y-6 overflow-y-auto overscroll-contain"
+            data-lenis-prevent
+          >
+            <p className="m-0 text-base leading-relaxed text-[#121212]">
+              {project.detailedDescription}
+            </p>
+
+            {/* Problem & Architecture */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="p-4 border border-[rgba(18,18,18,0.14)] bg-white/70">
+                <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#ff5b2e] mb-2">
+                  <AlertCircle className="w-4 h-4" />
+                  <span>Problem Statement</span>
+                </div>
+                <p className="m-0 text-sm text-[#55524b] leading-relaxed">
+                  {project.problemStatement}
+                </p>
               </div>
-              <p className="text-sm text-foreground/85 leading-relaxed">
-                {project.problemStatement}
-              </p>
+
+              <div className="p-4 border border-[rgba(18,18,18,0.14)] bg-white/70">
+                <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#3a1fff] mb-2">
+                  <Layers className="w-4 h-4" />
+                  <span>Architecture Approach</span>
+                </div>
+                <p className="m-0 text-sm text-[#55524b] leading-relaxed">
+                  {project.architectureApproach}
+                </p>
+              </div>
             </div>
 
-            {/* Architecture & Engineering Approach */}
-            <div className="p-4 rounded-xl border border-indigo-500/20 bg-indigo-500/5">
-              <div className="flex items-center gap-2 text-xs font-mono font-semibold text-indigo-400 uppercase tracking-wider mb-2">
-                <Cpu className="w-4 h-4" />
-                <span>Architecture & Systems Approach</span>
-              </div>
-              <p className="text-sm text-foreground/85 leading-relaxed">
-                {project.architectureApproach}
-              </p>
-            </div>
-
-            {/* Key Impact & Performance Metrics */}
+            {/* Key Impact */}
             <div>
-              <div className="flex items-center gap-2 text-xs font-mono font-semibold text-accent-secondary uppercase tracking-wider mb-3">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Key Metrics & Measured Impact</span>
-              </div>
-              <ul className="space-y-2">
+              <h3 className="font-mono text-xs uppercase tracking-wider text-[#55524b] mb-3">
+                Key Impact &amp; Benchmarks
+              </h3>
+              <ul className="m-0 p-0 list-none space-y-2">
                 {project.keyImpact.map((impact, idx) => (
-                  <li
-                    key={idx}
-                    className="flex items-start gap-2.5 text-sm text-foreground/85"
-                  >
-                    <span className="flex-shrink-0 w-1.5 h-1.5 rounded-full bg-accent-secondary mt-2" />
+                  <li key={idx} className="flex items-start gap-2.5 text-sm text-[#121212]">
+                    <CheckCircle2 className="w-4 h-4 text-[#3a1fff] mt-0.5 shrink-0" />
                     <span>{impact}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            {/* Tech Stack Pills */}
+            {/* Tech Tags */}
             <div>
-              <div className="flex items-center gap-2 text-xs font-mono font-semibold text-foreground/60 uppercase tracking-wider mb-2">
-                <Layers className="w-3.5 h-3.5" />
-                <span>Technologies Used</span>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
+              <h3 className="font-mono text-xs uppercase tracking-wider text-[#55524b] mb-2.5">
+                Technologies
+              </h3>
+              <div className="flex flex-wrap gap-2">
                 {project.tags.map((tag) => (
-                  <Badge key={tag} variant="outline">
+                  <span
+                    key={tag}
+                    className="font-mono text-xs px-3 py-1 rounded-full border border-[rgba(18,18,18,0.14)] bg-[#e8e3d6]/60 text-[#121212]"
+                  >
                     {tag}
-                  </Badge>
+                  </span>
                 ))}
               </div>
             </div>
+          </div>
 
-            {/* Action Buttons */}
-            <div className="pt-4 border-t border-border flex flex-wrap items-center justify-end gap-3">
+          {/* Footer */}
+          <div className="shrink-0 p-5 sm:px-8 border-t border-[rgba(18,18,18,0.14)] bg-[#e8e3d6]/60 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
               {project.githubUrl && (
                 <a
                   href={project.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-card/60 hover:bg-card hover:border-accent-primary/40 text-sm font-medium text-foreground transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#121212] font-mono text-xs text-[#121212] hover:bg-[#121212] hover:text-[#f3f0e7] transition-colors"
                 >
-                  <Github className="w-4 h-4" />
-                  GitHub Repository
+                  <Github className="w-3.5 h-3.5" />
+                  <span>Source Code</span>
                 </a>
               )}
               {project.liveUrl && (
@@ -159,13 +160,21 @@ export function ProjectModal({ project, isOpen, onClose }: ProjectModalProps) {
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-accent-primary to-indigo-600 hover:from-accent-primary/90 hover:to-indigo-500 text-sm font-medium text-white shadow-glow transition-all"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#3a1fff] font-mono text-xs text-[#f3f0e7] hover:bg-[#ff5b2e] transition-colors"
                 >
-                  <ExternalLink className="w-4 h-4" />
-                  Live Deployment
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>Live / Repository</span>
                 </a>
               )}
             </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="font-mono text-xs text-[#55524b] hover:text-[#121212]"
+            >
+              Close [ESC]
+            </button>
           </div>
         </motion.div>
       </div>

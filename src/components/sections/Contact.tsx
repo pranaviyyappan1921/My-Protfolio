@@ -1,292 +1,277 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { portfolioData } from "@/data/portfolio";
-import {
-  Mail,
-  Copy,
-  Check,
-  Send,
-  ArrowUpRight,
-  Clock,
-  MapPin,
-  Github,
-  Linkedin,
-} from "lucide-react";
-import { motion } from "framer-motion";
+import { Copy, Check, Send } from "lucide-react";
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function Contact() {
-  const { personal, contact } = portfolioData;
-
   const [copied, setCopied] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const [formState, setFormState] = useState({
     name: "",
     email: "",
     subject: "",
     message: "",
   });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitSuccess, setSubmitSuccess] = useState(false);
-  const [formError, setFormError] = useState("");
+
+  const outroRef = useRef<HTMLDivElement>(null);
+  const ribbonRef = useRef<SVGPathElement>(null);
+  const ctaRef = useRef<HTMLAnchorElement>(null);
+
+  useEffect(() => {
+    const outro = outroRef.current;
+    const ribbon = ribbonRef.current;
+    const cta = ctaRef.current;
+    if (!outro || !ribbon || !cta) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const len = ribbon.getTotalLength();
+    ribbon.style.strokeDasharray = `${len} ${len}`;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        ribbon,
+        { strokeDashoffset: len },
+        {
+          strokeDashoffset: 0,
+          ease: "none",
+          scrollTrigger: {
+            trigger: outro,
+            start: "top 85%",
+            end: "bottom 50%",
+            scrub: 0.6,
+          },
+        }
+      );
+    }, outro);
+
+    // Magnetic circular CTA
+    const onMove = (e: MouseEvent) => {
+      const r = cta.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) * 0.28;
+      const dy = (e.clientY - (r.top + r.height / 2)) * 0.28;
+      gsap.to(cta, { x: dx, y: dy, duration: 0.35, ease: "power2.out" });
+    };
+    const onLeave = () => {
+      gsap.to(cta, { x: 0, y: 0, duration: 0.7, ease: "elastic.out(1, 0.45)" });
+    };
+
+    cta.addEventListener("mousemove", onMove);
+    cta.addEventListener("mouseleave", onLeave);
+
+    return () => {
+      cta.removeEventListener("mousemove", onMove);
+      cta.removeEventListener("mouseleave", onLeave);
+      ctx.revert();
+    };
+  }, []);
 
   const handleCopyEmail = () => {
-    navigator.clipboard.writeText(personal.email);
+    navigator.clipboard.writeText(portfolioData.personal.email);
     setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setFormError("");
-
-    if (!formState.name || !formState.email || !formState.message) {
-      setFormError("Please fill out your name, email, and message.");
-      return;
-    }
-
-    setIsSubmitting(true);
-
+    setSubmitted(true);
     setTimeout(() => {
-      setIsSubmitting(false);
-      setSubmitSuccess(true);
-      const mailtoSubject = encodeURIComponent(
-        formState.subject || `Inquiry from ${formState.name}`
-      );
-      const mailtoBody = encodeURIComponent(
-        `Name: ${formState.name}\nEmail: ${formState.email}\n\n${formState.message}`
-      );
-      window.location.href = `mailto:${personal.email}?subject=${mailtoSubject}&body=${mailtoBody}`;
-    }, 600);
+      setSubmitted(false);
+      setFormState({ name: "", email: "", subject: "", message: "" });
+    }, 3500);
   };
 
   return (
-    <section id="contact" className="py-20 md:py-28 relative scroll-mt-20">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6">
-        {/* Section Header */}
-        <div className="mb-14 text-center max-w-2xl mx-auto">
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
-            {contact.heading}
-          </h2>
-          <p className="mt-3 text-sm sm:text-base text-foreground/70 leading-relaxed">
-            {contact.subheading}
+    <section id="contact" className="relative bg-[#f3f0e7] text-[#121212] overflow-hidden">
+      {/* Outro Marquee + Magnetic Circular CTA */}
+      <div
+        ref={outroRef}
+        className="relative grid place-items-center min-h-[75svh] md:min-h-[90svh] overflow-hidden border-t border-[rgba(18,18,18,0.14)]"
+      >
+        <svg
+          className="absolute inset-0 z-0 w-full h-full overflow-visible pointer-events-none opacity-85"
+          viewBox="0 0 1440 900"
+          preserveAspectRatio="none"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            ref={ribbonRef}
+            d="M-100 820C300 900 520 760 600 600C680 440 620 300 720 290C880 280 900 470 820 560C740 650 600 560 640 440C700 260 1100 160 1540 60"
+            stroke="#3a1fff"
+            strokeWidth="42"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+            className="opacity-20 md:opacity-90"
+          />
+        </svg>
+
+        <div className="relative z-10 w-full overflow-hidden whitespace-nowrap select-none">
+          <div className="inline-flex items-center animate-marquee">
+            {[0, 1].map((dup) => (
+              <div key={dup} className="inline-flex items-center">
+                <span className="px-[0.3em] font-display font-extrabold text-[clamp(72px,15vw,260px)] leading-none tracking-[-0.065em]">
+                  LET&apos;S BUILD
+                </span>
+                <i className="not-italic font-display text-[clamp(36px,5.5vw,96px)] text-[#3a1fff]">
+                  ✦
+                </i>
+                <span className="px-[0.3em] font-display font-extrabold text-[clamp(72px,15vw,260px)] leading-none tracking-[-0.065em]">
+                  TOGETHER
+                </span>
+                <i className="not-italic font-display text-[clamp(36px,5.5vw,96px)] text-[#ff5b2e]">
+                  ✦
+                </i>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <a
+          ref={ctaRef}
+          href="#contact-form"
+          className="group relative z-20 md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 grid place-items-center w-[clamp(150px,15vw,220px)] aspect-square rounded-full bg-[#3a1fff] text-white text-center font-display font-semibold text-[clamp(16px,1.4vw,22px)] leading-[1.1] shadow-[0_20px_60px_rgba(58,31,255,0.4)] hover:bg-[#ff5b2e] transition-colors duration-300"
+        >
+          <span>
+            Start a
+            <br />
+            Conversation
+          </span>
+          <i className="not-italic absolute bottom-[18%] transition-transform duration-300 group-hover:translate-x-1.5 group-hover:-rotate-45">
+            →
+          </i>
+        </a>
+      </div>
+
+      {/* Direct Contact & Message Form */}
+      <div
+        id="contact-form"
+        className="px-[var(--gutter)] py-20 md:py-24 border-t border-[rgba(18,18,18,0.14)] grid grid-cols-1 lg:grid-cols-2 gap-12"
+      >
+        <div className="space-y-6">
+          <div>
+            <p className="eyebrow">Direct Contact</p>
+            <h2 className="m-0 font-display font-bold text-[clamp(32px,4.5vw,64px)] leading-[0.95] tracking-[-0.04em]">
+              {portfolioData.contact.heading}
+            </h2>
+            <p className="mt-4 mb-0 text-base text-[#55524b] max-w-lg leading-relaxed">
+              {portfolioData.contact.subheading}
+            </p>
+          </div>
+
+          <div className="p-5 border border-[rgba(18,18,18,0.14)] bg-[#e8e3d6]/65 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="m-0 font-mono text-[11px] uppercase tracking-wider text-[#55524b]">
+                Email
+              </p>
+              <a
+                href={`mailto:${portfolioData.personal.email}`}
+                className="font-mono text-sm sm:text-base font-semibold text-[#121212] hover:text-[#3a1fff]"
+              >
+                {portfolioData.personal.email}
+              </a>
+            </div>
+            <button
+              type="button"
+              onClick={handleCopyEmail}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[rgba(18,18,18,0.18)] bg-[#f3f0e7] font-mono text-xs hover:bg-[#121212] hover:text-[#f3f0e7] transition-colors"
+            >
+              {copied ? <Check className="w-3.5 h-3.5 text-[#22c55e]" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copied ? "Copied" : "Copy"}</span>
+            </button>
+          </div>
+
+          <p className="m-0 font-mono text-xs text-[#55524b]">
+            {portfolioData.contact.officeHoursNotice}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-8 items-start">
-          {/* Left Column: Direct Inquiries (2 cols) */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.4 }}
-            className="md:col-span-2 rounded-2xl border border-border bg-card/60 p-6 sm:p-7 space-y-6"
-          >
+        <form
+          onSubmit={handleSubmit}
+          className="p-6 sm:p-8 border border-[rgba(18,18,18,0.14)] bg-white/75 space-y-4"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <h3 className="text-lg font-bold text-foreground mb-1">
-                Direct Contact
-              </h3>
-              <p className="text-xs text-foreground/60 leading-relaxed">
-                {contact.emailPrompt}
-              </p>
+              <label htmlFor="name" className="block font-mono text-xs uppercase text-[#55524b] mb-1.5">
+                Name
+              </label>
+              <input
+                id="name"
+                type="text"
+                required
+                value={formState.name}
+                onChange={(e) => setFormState({ ...formState, name: e.target.value })}
+                placeholder="Your name"
+                className="w-full px-3.5 py-2.5 bg-[#f3f0e7] border border-[rgba(18,18,18,0.18)] text-sm focus:outline-none focus:border-[#3a1fff]"
+              />
             </div>
-
-            {/* Email Copy Card */}
-            <div className="p-3.5 rounded-xl border border-border bg-background/50 flex items-center justify-between gap-2">
-              <span className="text-xs font-mono text-foreground/80 truncate">
-                {personal.email}
-              </span>
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-card-hover text-xs font-medium text-foreground transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-accent-primary"
-                aria-label="Copy email address"
-              >
-                {copied ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
-                    <span className="text-emerald-400 font-semibold">Copied!</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-3.5 h-3.5 text-foreground/70" />
-                    <span>Copy</span>
-                  </>
-                )}
-              </button>
-            </div>
-
-            {/* Response Time & Office Notice */}
-            <div className="p-4 rounded-xl border border-accent-primary/20 bg-accent-primary/5 text-xs text-foreground/75 space-y-1.5">
-              <div className="flex items-center gap-1.5 font-semibold text-accent-primary">
-                <Clock className="w-3.5 h-3.5" />
-                Response Time
-              </div>
-              <p className="leading-relaxed">
-                {contact.officeHoursNotice}
-              </p>
-            </div>
-
-            {/* Social Links */}
             <div>
-              <span className="text-xs uppercase text-foreground/50 block mb-2 font-medium">
-                Profiles
-              </span>
-              <div className="flex flex-col space-y-1.5">
-                {personal.socials.map((s) => (
-                  <a
-                    key={s.platform}
-                    href={s.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs text-foreground/75 hover:text-accent-primary transition-colors flex items-center justify-between py-1"
-                  >
-                    <span>{s.label}</span>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-foreground/40" />
-                  </a>
-                ))}
-              </div>
+              <label htmlFor="email" className="block font-mono text-xs uppercase text-[#55524b] mb-1.5">
+                Email
+              </label>
+              <input
+                id="email"
+                type="email"
+                required
+                value={formState.email}
+                onChange={(e) => setFormState({ ...formState, email: e.target.value })}
+                placeholder="you@domain.com"
+                className="w-full px-3.5 py-2.5 bg-[#f3f0e7] border border-[rgba(18,18,18,0.18)] text-sm focus:outline-none focus:border-[#3a1fff]"
+              />
             </div>
-          </motion.div>
+          </div>
 
-          {/* Right Column: Interactive Contact Form (3 cols) */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.4, delay: 0.1 }}
-            className="md:col-span-3 rounded-2xl border border-border bg-card/60 p-6 sm:p-8"
+          <div>
+            <label htmlFor="subject" className="block font-mono text-xs uppercase text-[#55524b] mb-1.5">
+              Subject
+            </label>
+            <input
+              id="subject"
+              type="text"
+              required
+              value={formState.subject}
+              onChange={(e) => setFormState({ ...formState, subject: e.target.value })}
+              placeholder="Internship / Research / Project"
+              className="w-full px-3.5 py-2.5 bg-[#f3f0e7] border border-[rgba(18,18,18,0.18)] text-sm focus:outline-none focus:border-[#3a1fff]"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="message" className="block font-mono text-xs uppercase text-[#55524b] mb-1.5">
+              Message
+            </label>
+            <textarea
+              id="message"
+              rows={4}
+              required
+              value={formState.message}
+              onChange={(e) => setFormState({ ...formState, message: e.target.value })}
+              placeholder="Tell me about your team or project..."
+              className="w-full px-3.5 py-2.5 bg-[#f3f0e7] border border-[rgba(18,18,18,0.18)] text-sm resize-none focus:outline-none focus:border-[#3a1fff]"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={submitted}
+            className="w-full py-3 rounded-full bg-[#121212] text-[#f3f0e7] font-mono text-xs uppercase tracking-wider hover:bg-[#3a1fff] transition-colors flex items-center justify-center gap-2 disabled:bg-[#22c55e]"
           >
-            {submitSuccess ? (
-              <div className="py-12 text-center space-y-4">
-                <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 mb-2">
-                  <Check className="w-6 h-6" />
-                </div>
-                <h3 className="text-xl font-bold text-foreground">Message Ready</h3>
-                <p className="text-sm text-foreground/70 max-w-sm mx-auto">
-                  Thank you, {formState.name}. Your email draft has been generated. I look forward to connecting with you.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSubmitSuccess(false);
-                    setFormState({ name: "", email: "", subject: "", message: "" });
-                  }}
-                  className="mt-4 px-4 py-2 text-xs font-medium rounded-lg border border-border bg-card hover:bg-card-hover text-foreground transition-colors"
-                >
-                  Send Another Message
-                </button>
-              </div>
+            {submitted ? (
+              <>
+                <Check className="w-4 h-4" />
+                <span>Message Ready!</span>
+              </>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <h3 className="text-lg font-bold text-foreground mb-4">
-                  Send a Message
-                </h3>
-
-                {formError && (
-                  <div className="p-3 text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-lg">
-                    {formError}
-                  </div>
-                )}
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label
-                      htmlFor="name"
-                      className="block text-xs font-medium text-foreground/70 mb-1"
-                    >
-                      Name
-                    </label>
-                    <input
-                      id="name"
-                      type="text"
-                      required
-                      placeholder="Your name"
-                      value={formState.name}
-                      onChange={(e) =>
-                        setFormState({ ...formState, name: e.target.value })
-                      }
-                      className="w-full px-3.5 py-2.5 rounded-lg border border-border bg-background/60 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-accent-primary/50 focus:border-accent-primary transition-all placeholder:text-foreground/30"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="email"
-                      className="block text-xs font-medium text-foreground/70 mb-1"
-                    >
-                      Email
-                    </label>
-                    <input
-                      id="email"
-                      type="email"
-                      required
-                      placeholder="you@example.com"
-                      value={formState.email}
-                      onChange={(e) =>
-                        setFormState({ ...formState, email: e.target.value })
-                      }
-                      className="w-full px-3.5 py-2.5 rounded-lg border border-border bg-background/60 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-accent-primary/50 focus:border-accent-primary transition-all placeholder:text-foreground/30"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="subject"
-                    className="block text-xs font-medium text-foreground/70 mb-1"
-                  >
-                    Subject
-                  </label>
-                  <input
-                    id="subject"
-                    type="text"
-                    placeholder="Internship opportunity / Project inquiry"
-                    value={formState.subject}
-                    onChange={(e) =>
-                      setFormState({ ...formState, subject: e.target.value })
-                    }
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-border bg-background/60 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-accent-primary/50 focus:border-accent-primary transition-all placeholder:text-foreground/30"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="message"
-                    className="block text-xs font-medium text-foreground/70 mb-1"
-                  >
-                    Message
-                  </label>
-                  <textarea
-                    id="message"
-                    rows={4}
-                    required
-                    placeholder="Tell me about what you are building..."
-                    value={formState.message}
-                    onChange={(e) =>
-                      setFormState({ ...formState, message: e.target.value })
-                    }
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-border bg-background/60 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-accent-primary/50 focus:border-accent-primary transition-all placeholder:text-foreground/30 resize-none"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-gradient-to-r from-accent-primary to-indigo-600 hover:from-accent-primary/90 hover:to-indigo-500 text-white font-medium text-sm shadow-glow transition-all disabled:opacity-50"
-                >
-                  {isSubmitting ? (
-                    <span>Sending...</span>
-                  ) : (
-                    <>
-                      <span>Send Message</span>
-                      <Send className="w-4 h-4" />
-                    </>
-                  )}
-                </button>
-              </form>
+              <>
+                <Send className="w-3.5 h-3.5" />
+                <span>Send Message</span>
+              </>
             )}
-          </motion.div>
-        </div>
+          </button>
+        </form>
       </div>
     </section>
   );

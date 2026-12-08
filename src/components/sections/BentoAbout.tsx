@@ -1,238 +1,236 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { portfolioData } from "@/data/portfolio";
-import {
-  Award,
-  GraduationCap,
-  MapPin,
-  Clock,
-  Compass,
-  TrendingUp,
-} from "lucide-react";
-import { motion } from "framer-motion";
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function BentoAbout() {
   const { bento } = portfolioData;
-  const [localTime, setLocalTime] = useState<string>("");
+  const sectionRef = useRef<HTMLElement>(null);
+  const wordARef = useRef<HTMLParagraphElement>(null);
+  const wordBRef = useRef<HTMLParagraphElement>(null);
+  const xRef = useRef<HTMLParagraphElement>(null);
+  const ribbonPathRef = useRef<SVGPathElement>(null);
 
   useEffect(() => {
-    const updateTime = () => {
-      try {
-        const timeStr = new Intl.DateTimeFormat("en-US", {
-          timeZone: "Asia/Kolkata",
-          hour: "numeric",
-          minute: "numeric",
-          second: "numeric",
-          hour12: true,
-        }).format(new Date());
-        setLocalTime(timeStr);
-      } catch {
-        setLocalTime("8:30 PM IST");
-      }
-    };
+    const section = sectionRef.current;
+    const wordA = wordARef.current;
+    const wordB = wordBRef.current;
+    const xEl = xRef.current;
+    const ribbonPath = ribbonPathRef.current;
 
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
-    return () => clearInterval(interval);
+    if (!section || !wordA || !wordB || !xEl || !ribbonPath) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ctx = gsap.context(() => {
+      // Split words slide together on scroll
+      gsap.fromTo(
+        wordA,
+        { xPercent: -35, opacity: 0.25 },
+        {
+          xPercent: 0,
+          opacity: 1,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: wordA,
+            start: "top 85%",
+            end: "center 45%",
+            scrub: 0.6,
+          },
+        }
+      );
+
+      gsap.fromTo(
+        wordB,
+        { xPercent: 35, opacity: 0.25 },
+        {
+          xPercent: 0,
+          opacity: 1,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: wordB,
+            start: "top 85%",
+            end: "center 45%",
+            scrub: 0.6,
+          },
+        }
+      );
+
+      gsap.fromTo(
+        xEl,
+        { rotation: -45, scale: 0.7 },
+        {
+          rotation: 0,
+          scale: 1,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: xEl,
+            start: "top 85%",
+            end: "center 45%",
+            scrub: 0.6,
+          },
+        }
+      );
+
+      // Ribbon stroke draw-in
+      const len = ribbonPath.getTotalLength();
+      ribbonPath.style.strokeDasharray = `${len} ${len}`;
+      gsap.fromTo(
+        ribbonPath,
+        { strokeDashoffset: len },
+        {
+          strokeDashoffset: 0,
+          ease: "none",
+          scrollTrigger: {
+            trigger: ribbonPath,
+            start: "top 85%",
+            end: "bottom 35%",
+            scrub: 0.7,
+          },
+        }
+      );
+    }, section);
+
+    return () => ctx.revert();
   }, []);
 
   return (
-    <section id="about" className="py-20 md:py-28 relative scroll-mt-20">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        {/* Section Heading */}
-        <div className="mb-12">
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
-            About & Overview
-          </h2>
-          <p className="mt-2 text-sm sm:text-base text-foreground/60 max-w-xl">
-            A snapshot of my background, engineering philosophy, and technical track record.
-          </p>
-        </div>
+    <section
+      id="about"
+      ref={sectionRef}
+      className="relative bg-[#f3f0e7] text-[#121212] pb-24 md:pb-32 overflow-x-clip"
+    >
+      {/* Split Statement: Research × Code */}
+      <div className="flex flex-col md:flex-row items-center justify-center min-h-[65svh] md:min-h-[82svh] px-[var(--gutter)] overflow-hidden select-none">
+        <p
+          ref={wordARef}
+          className="m-0 font-display font-extrabold text-[clamp(44px,11vw,190px)] leading-none tracking-[-0.06em] text-[#3a1fff]"
+        >
+          Research
+        </p>
+        <p
+          ref={xRef}
+          className="m-0 px-4 font-display font-extralight text-[clamp(40px,9vw,150px)] leading-none text-[#121212]"
+        >
+          ×
+        </p>
+        <p
+          ref={wordBRef}
+          className="m-0 font-mono font-semibold text-[clamp(36px,8.5vw,145px)] leading-none tracking-[-0.07em] text-[#ff5b2e]"
+        >
+          Code
+        </p>
+      </div>
 
-        {/* Asymmetric Bento Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Card 1: Bio & Focus (Spans 2 columns) */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.4 }}
-            className="md:col-span-2 rounded-2xl border border-border bg-card/60 hover:bg-card p-6 sm:p-8 flex flex-col justify-between transition-colors shadow-sm"
-          >
-            <div>
-              <div className="flex items-center gap-2 text-xs font-semibold text-accent-primary mb-3">
-                <Compass className="w-4 h-4 text-accent-primary" />
-                <span>Philosophy & Mission</span>
-              </div>
-              <h3 className="text-xl sm:text-2xl font-bold text-foreground mb-4">
-                {bento.bioCard.heading}
-              </h3>
-              <div className="space-y-3 text-foreground/75 text-sm sm:text-base leading-relaxed">
-                {bento.bioCard.paragraphs.map((p, idx) => (
-                  <p key={idx}>{p}</p>
-                ))}
-              </div>
-            </div>
+      {/* Editorial Body with Sweeping Ribbon */}
+      <div className="relative px-[var(--gutter)]">
+        <svg
+          className="absolute inset-0 z-0 w-full h-full overflow-visible pointer-events-none opacity-85"
+          viewBox="0 0 1440 420"
+          preserveAspectRatio="none"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            ref={ribbonPathRef}
+            d="M-80 280 C 260 60, 580 390, 920 180 C 1180 20, 1340 160, 1520 90"
+            stroke="#3a1fff"
+            strokeWidth="36"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+            className="opacity-20 md:opacity-90"
+          />
+        </svg>
 
-            <div className="mt-6 pt-6 border-t border-border">
-              <span className="text-xs uppercase tracking-wider text-foreground/50 font-semibold block mb-3">
-                Research Areas:
-              </span>
+        <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-[var(--gutter)] items-start">
+          <div>
+            <p className="eyebrow">About &amp; Research</p>
+            <h2 className="m-0 font-display font-bold text-[clamp(36px,4.8vw,82px)] leading-[0.94] tracking-[-0.045em]">
+              Mathematical rigour.
+              <br />
+              Production craft.
+            </h2>
+          </div>
+
+          <div className="space-y-5 max-w-[54ch] bg-[#f3f0e7]/90 md:bg-[#f3f0e7]/85 backdrop-blur-sm p-5 sm:p-6 border border-[rgba(18,18,18,0.14)]">
+            {bento.bioCard.paragraphs.map((p, i) => (
+              <p key={i} className="m-0 text-base sm:text-lg leading-relaxed text-[#121212]">
+                {p}
+              </p>
+            ))}
+
+            <div className="pt-4 border-t border-[rgba(18,18,18,0.14)]">
+              <p className="m-0 mb-3 font-mono text-xs uppercase tracking-wider text-[#55524b]">
+                Research Focus Areas
+              </p>
               <div className="flex flex-wrap gap-2">
                 {bento.bioCard.focusAreas.map((area) => (
                   <span
                     key={area}
-                    className="px-3 py-1 text-xs font-medium rounded-full bg-accent-primary/10 border border-accent-primary/20 text-indigo-300"
+                    className="font-mono text-xs px-3 py-1 rounded-full border border-[rgba(18,18,18,0.14)] bg-[#e8e3d6]/60 text-[#121212]"
                   >
                     {area}
                   </span>
                 ))}
               </div>
             </div>
-          </motion.div>
+          </div>
+        </div>
 
-          {/* Card 2: Impact Metrics (Spans 1 column) */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.4, delay: 0.1 }}
-            className="rounded-2xl border border-border bg-card/60 hover:bg-card p-6 sm:p-8 flex flex-col justify-between transition-colors shadow-sm"
-          >
+        {/* Milestones & Credentials Grid */}
+        <div className="relative z-10 mt-14 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="bg-[#e8e3d6]/80 border border-[rgba(18,18,18,0.14)] p-6 sm:p-8">
+            <p className="eyebrow">{bento.metricsCard.title}</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              {bento.metricsCard.metrics.map((m) => (
+                <div key={m.label} className="border-t border-[rgba(18,18,18,0.14)] pt-4">
+                  <p className="m-0 font-display font-extrabold text-3xl sm:text-4xl tracking-[-0.04em] text-[#3a1fff]">
+                    {m.value}
+                  </p>
+                  <p className="mt-1 mb-1 font-display font-semibold text-base text-[#121212]">
+                    {m.label}
+                  </p>
+                  <p className="m-0 text-xs leading-relaxed text-[#55524b]">{m.description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-[#f3f0e7] border border-[rgba(18,18,18,0.14)] p-6 sm:p-8 flex flex-col justify-between gap-6">
             <div>
-              <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400 mb-4">
-                <TrendingUp className="w-4 h-4 text-emerald-400" />
-                <span>Verified Milestones</span>
-              </div>
-              <h3 className="text-lg font-bold text-foreground mb-6">
-                {bento.metricsCard.title}
+              <p className="eyebrow">Education &amp; Credentials</p>
+              <h3 className="m-0 font-display font-bold text-2xl tracking-[-0.03em] text-[#121212]">
+                {bento.educationCard.institution}
               </h3>
-
-              <div className="space-y-6">
-                {bento.metricsCard.metrics.map((metric, idx) => (
-                  <div key={idx} className="border-b border-border/50 pb-4 last:border-b-0 last:pb-0">
-                    <div className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight bg-gradient-to-r from-accent-primary to-accent-secondary bg-clip-text text-transparent">
-                      {metric.value}
-                    </div>
-                    <div className="text-xs uppercase text-foreground/80 font-semibold mt-1">
-                      {metric.label}
-                    </div>
-                    <div className="text-xs text-foreground/60 mt-1 leading-snug">
-                      {metric.description}
-                    </div>
-                  </div>
+              <p className="mt-1 mb-4 font-mono text-xs text-[#55524b]">
+                {bento.educationCard.degree} · {bento.educationCard.year}
+              </p>
+              <ul className="m-0 p-0 list-none space-y-2">
+                {bento.educationCard.certifications.map((cert) => (
+                  <li key={cert} className="flex items-start gap-2.5 text-sm text-[#121212]">
+                    <span className="font-mono text-[#ff5b2e] font-bold">→</span>
+                    <span>{cert}</span>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
-          </motion.div>
 
-          {/* Card 3: Education & Credentials (Spans 1 column) */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.4, delay: 0.2 }}
-            className="rounded-2xl border border-border bg-card/60 hover:bg-card p-6 sm:p-8 flex flex-col justify-between transition-colors shadow-sm"
-          >
-            <div>
-              <div className="flex items-center gap-2 text-xs font-semibold text-purple-400 mb-4">
-                <GraduationCap className="w-4 h-4 text-purple-400" />
-                <span>Education & Credentials</span>
-              </div>
-
-              <div className="mb-6">
-                <h4 className="text-base font-bold text-foreground">
-                  {bento.educationCard.institution}
-                </h4>
-                <p className="text-xs text-accent-primary mt-1 font-medium">
-                  {bento.educationCard.degree}
-                </p>
-                <p className="text-xs text-foreground/60 mt-1">
-                  {bento.educationCard.year}
-                </p>
-              </div>
-
+            <div className="pt-5 border-t border-[rgba(18,18,18,0.14)] flex flex-wrap items-center justify-between gap-3">
               <div>
-                <span className="text-xs uppercase tracking-wider text-foreground/50 block mb-2 font-medium">
-                  Certifications:
-                </span>
-                <ul className="space-y-2">
-                  {bento.educationCard.certifications.map((cert, idx) => (
-                    <li
-                      key={idx}
-                      className="text-xs text-foreground/75 flex items-start gap-2"
-                    >
-                      <Award className="w-3.5 h-3.5 text-accent-secondary flex-shrink-0 mt-0.5" />
-                      <span>{cert}</span>
-                    </li>
-                  ))}
-                </ul>
+                <p className="m-0 font-mono text-xs text-[#55524b]">Availability</p>
+                <p className="m-0 font-display font-semibold text-sm text-[#121212]">
+                  {bento.statusCard.status} · {bento.statusCard.location}
+                </p>
               </div>
-            </div>
-          </motion.div>
-
-          {/* Card 4: Location, Timezone & Availability (Spans 2 columns) */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.4, delay: 0.3 }}
-            className="md:col-span-2 rounded-2xl border border-border bg-card/60 hover:bg-card p-6 sm:p-8 flex flex-col justify-between transition-colors shadow-sm"
-          >
-            <div>
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2 text-xs font-semibold text-cyan-400">
-                  <MapPin className="w-4 h-4 text-cyan-400" />
-                  <span>Location & Availability</span>
-                </div>
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  {bento.statusCard.status}
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
-                <div>
-                  <div className="text-xs text-foreground/50 uppercase font-medium">Base Location</div>
-                  <div className="text-lg font-bold text-foreground mt-1">
-                    {bento.statusCard.location}
-                  </div>
-                  <div className="text-xs text-foreground/60 mt-0.5">
-                    {bento.statusCard.timezone}
-                  </div>
-                </div>
-
-                <div>
-                  <div className="text-xs text-foreground/50 uppercase font-medium flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5" />
-                    Local Time (Chennai / IST)
-                  </div>
-                  <div className="text-lg font-mono font-bold text-accent-secondary mt-1">
-                    {localTime || "8:30 PM IST"}
-                  </div>
-                  <div className="text-xs text-foreground/60 mt-0.5">
-                    Available for Indian & international remote collaborations
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-4 border-t border-border">
-              <span className="text-xs uppercase tracking-wider text-foreground/50 block mb-2 font-medium">
-                Open To Discussions Regarding:
+              <span className="inline-flex items-center gap-2 font-mono text-xs px-3 py-1 rounded-full bg-[#121212] text-[#f3f0e7]">
+                <span className="w-2 h-2 rounded-full bg-[#7dff9b] animate-blink" />
+                Open to Internships
               </span>
-              <div className="flex flex-wrap gap-2">
-                {bento.statusCard.availableFor.map((item) => (
-                  <span
-                    key={item}
-                    className="px-3 py-1 text-xs rounded-lg border border-border bg-background/50 text-foreground/80 font-medium"
-                  >
-                    {item}
-                  </span>
-                ))}
-              </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>
